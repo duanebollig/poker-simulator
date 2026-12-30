@@ -1,7 +1,5 @@
-import pytest
-
 from engine.card import Card
-from engine.evaluator import score_five
+from engine.evaluator import score_five, straight_high
 
 
 def hand(ranks: list[int], suits="cdshc") -> list[Card]:
@@ -28,3 +26,12 @@ def test_four():
 
 def test_low_pair_beats_ace_high():
     assert score_five(hand([2, 2, 13, 12, 11])) > score_five(hand([14, 13, 9, 5, 2]))
+
+def test_nine_high():
+    assert straight_high([9, 8, 7, 6, 5]) == 9
+
+def test_wheel():
+    assert straight_high([14, 5, 4, 3, 2]) == 5
+
+def test_not_straight():
+    assert straight_high([9, 8, 7, 6, 4]) == 0
