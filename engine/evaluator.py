@@ -1,6 +1,19 @@
 from collections import Counter
+from enum import IntEnum
 
 from engine.card import Card
+
+
+class HandType(IntEnum):
+    HIGH_CARD = 0
+    PAIR = 1
+    TWO_PAIR = 2
+    THREE = 3
+    STRAIGHT = 4
+    FLUSH = 5
+    FULL_HOUSE = 6
+    FOUR = 7
+    STRAIGHT_FLUSH = 8
 
 
 def straight_high(sorted_ranks: list[int]) -> int:
@@ -21,14 +34,14 @@ def score_five(cards: list[Card]) -> tuple[int, ...]:
     by_count = [rank for rank, _ in counts]
 
     if pattern == [4,1]:
-        return (7,) + tuple(by_count)
+        return (HandType.FOUR,) + tuple(by_count)
     elif pattern == [3,2]:
-        return (6,) + tuple(by_count)
+        return (HandType.FULL_HOUSE,) + tuple(by_count)
     elif pattern == [3, 1, 1]:
-        return (3,) + tuple(by_count)
+        return (HandType.THREE,) + tuple(by_count)
     elif pattern == [2, 2, 1]:
-        return (2,) + tuple(by_count)
+        return (HandType.TWO_PAIR,) + tuple(by_count)
     elif pattern == [2, 1, 1, 1]:
-        return (1,) + tuple(by_count)
+        return (HandType.PAIR,) + tuple(by_count)
     else:
-        return (0,) + tuple(sorted_ranks)
+        return (HandType.HIGH_CARD,) + tuple(sorted_ranks)
