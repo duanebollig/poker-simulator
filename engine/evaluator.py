@@ -8,11 +8,11 @@ class HandType(IntEnum):
     HIGH_CARD = 0
     PAIR = 1
     TWO_PAIR = 2
-    THREE = 3
+    THREE_OF_A_KIND = 3
     STRAIGHT = 4
     FLUSH = 5
     FULL_HOUSE = 6
-    FOUR = 7
+    FOUR_OF_A_KIND = 7
     STRAIGHT_FLUSH = 8
 
 
@@ -32,16 +32,24 @@ def score_five(cards: list[Card]) -> tuple[int, ...]:
     counts = Counter(sorted_ranks).most_common()
     pattern = [count for _, count in counts]
     by_count = [rank for rank, _ in counts]
+    is_flush = len({card.suit for card in cards}) == 1
+    high = straight_high(sorted_ranks)
 
-    if pattern == [4,1]:
-        return (HandType.FOUR,) + tuple(by_count)
+    if is_flush and high:
+        return (HandType.STRAIGHT_FLUSH, high)
+    elif pattern == [4,1]:
+        return (HandType.FOUR_OF_A_KIND,) + tuple(by_count)
     elif pattern == [3,2]:
         return (HandType.FULL_HOUSE,) + tuple(by_count)
+    elif is_flush:
+        return (HandType.FLUSH,) + tuple(sorted_ranks)
+    elif high:
+        return (HandType.STRAIGHT, high)
     elif pattern == [3, 1, 1]:
-        return (HandType.THREE,) + tuple(by_count)
+        return (HandType.THREE_OF_A_KIND,) + tuple(by_count)
     elif pattern == [2, 2, 1]:
         return (HandType.TWO_PAIR,) + tuple(by_count)
     elif pattern == [2, 1, 1, 1]:
         return (HandType.PAIR,) + tuple(by_count)
-    else:
+    else: # HIGH CARD
         return (HandType.HIGH_CARD,) + tuple(sorted_ranks)

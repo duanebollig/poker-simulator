@@ -1,5 +1,5 @@
 from engine.card import Card
-from engine.evaluator import score_five, straight_high
+from engine.evaluator import score_five, straight_high, HandType
 
 
 def hand(ranks: list[int], suits="cdshc") -> list[Card]:
@@ -35,3 +35,15 @@ def test_wheel():
 
 def test_not_straight():
     assert straight_high([9, 8, 7, 6, 4]) == 0
+
+def test_straight_flush():
+    assert score_five(hand([9, 8, 7, 6, 5], "sssss")) == (HandType.STRAIGHT_FLUSH, 9)
+
+def test_flush():
+    assert score_five(hand([3, 8, 4, 2, 13], "sssss")) == (HandType.FLUSH, 13, 8, 4, 3, 2)
+
+def test_straight():
+    assert score_five(hand([4, 2, 3, 5, 6])) == (HandType.STRAIGHT, 6)
+
+def test_six_straight_beats_wheel():
+    assert score_five(hand([6, 5, 4, 3, 2])) > score_five(hand([14, 5, 4, 3, 2]))
