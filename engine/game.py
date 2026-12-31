@@ -1,6 +1,10 @@
 from dataclasses import dataclass, field
 
-from engine.card import Card
+from engine.card import Card, Deck
+
+SMALL_BLIND_MIN = 1
+BIG_BLIND_MIN = SMALL_BLIND_MIN * 2
+BUTTON_STARTING_INDEX = 0
 
 @dataclass
 class Player:
@@ -15,3 +19,25 @@ class Player:
             raise ValueError("invalid betting amount")
         self.stack -= amount
         self.bet += amount
+
+class Game:
+    def __init__(self, players: list[Player], small_blind: int = SMALL_BLIND_MIN, big_blind: int = BIG_BLIND_MIN) -> None:
+        self.players = players
+        self.small_blind = small_blind
+        self.big_blind = big_blind
+        self.button_index = BUTTON_STARTING_INDEX
+        self.board: list[Card] = []
+        self.deck = Deck()
+
+    def start_hand(self, seed: int | None = None) -> None:
+        self.deck = Deck(seed)
+        self.board = []
+        for player in self.players:
+            player.bet = 0
+            player.folded = False
+            player.hole = self.deck.draw(2)
+
+        small = self.button_index
+        big = (self.button_index + 1) % len(self.players)
+        self.players[small].place_bet(self.small_blind)
+        self.players[big].place_bet(self.big_blind)
