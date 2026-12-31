@@ -1,9 +1,9 @@
 from engine.card import Card
-from engine.evaluator import score_five, straight_high, HandType
+from engine.evaluator import score_five, straight_high, HandType, score_best
 
 
 def hand(ranks: list[int], suits="cdshc") -> list[Card]:
-    assert len(ranks) == 5
+    assert len(ranks) == len(suits)
     return [Card(r, s) for r, s in zip(ranks, suits)]
 
 def test_high_card():
@@ -47,3 +47,17 @@ def test_straight():
 
 def test_six_straight_beats_wheel():
     assert score_five(hand([6, 5, 4, 3, 2])) > score_five(hand([14, 5, 4, 3, 2]))
+
+def test_best_flush_in_seven():
+    cards = hand([14, 9, 13, 7, 2, 8, 3], "hhhhhcd")
+    assert score_best(cards) == (HandType.FLUSH, 14, 13, 9, 7, 2)
+
+def test_best_three_pairs():
+    cards = hand([13, 13, 9, 9, 4, 4, 14], "cdcdcdh")
+    assert score_best(cards) == (HandType.TWO_PAIR, 13, 9, 14)
+
+def test_board_straight_ties():
+    board = hand([10, 11, 12, 13, 14], "cdhsc")
+    player1 = hand([2, 3], "cd")
+    player2 = hand([4, 5], "hs")
+    assert score_best(player1 + board) == score_best(player2 + board)
