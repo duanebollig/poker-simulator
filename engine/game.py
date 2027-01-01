@@ -14,6 +14,7 @@ class Player:
     hole: list[Card] = field(default_factory=list)
     bet: int = 0
     folded: bool = False
+    acted: bool = False
 
     def place_bet(self, amount: int) -> None:
         if amount <= 0 or amount > self.stack:
@@ -43,6 +44,7 @@ class Game:
             player.bet = 0
             player.folded = False
             player.hole = self.deck.draw(2)
+            player.acted = False
 
         small = self.button_index
         big = (self.button_index + 1) % len(self.players)
@@ -80,3 +82,13 @@ class Game:
             if raise_by <= 0:
                 raise ValueError("invalid raise amount")
             player.place_bet(self.to_call(player) + raise_by)
+
+        player.acted = True
+
+    def round_over(self) -> bool:
+        for player in self.players:
+            if player.folded or player.stack == 0:
+                continue
+            if not player.acted or self.to_call(player) != 0:
+                return False
+        return True

@@ -105,3 +105,32 @@ def test_negative_raise_amount_throws():
     me = game.players[0]
     with pytest.raises(ValueError):
         game.apply_action(me, Action.RAISE, -1)
+
+def test_round_over_after_call_and_check():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.CALL)
+    assert not game.round_over()
+    game.apply_action(bot, Action.CHECK)
+    assert game.round_over()
+
+def test_raise_keeps_round_going():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.CALL)
+    game.apply_action(bot, Action.RAISE, raise_by=5)
+    assert not game.round_over()
+    game.apply_action(me, Action.CALL)
+    assert game.round_over()
+
+def test_round_over_when_all_in():
+    game = Game([Player("me", 10), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.CALL)
+    game.apply_action(bot, Action.RAISE, raise_by=20)
+    game.apply_action(me, Action.CALL)
+    assert me.stack == 0
+    assert game.round_over()
