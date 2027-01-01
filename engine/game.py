@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from enum import Enum
+from enum import Enum, IntEnum
 
 from engine.card import Card, Deck
 
@@ -27,6 +27,12 @@ class Action(Enum):
     CHECK = "check"
     CALL = "call"
     RAISE = "raise"
+
+class Street(IntEnum):
+    PREFLOP = 0
+    FLOP = 3
+    TURN = 4
+    RIVER = 5
 
 class Game:
     def __init__(self, players: list[Player], small_blind: int = SMALL_BLIND_MIN, big_blind: int = BIG_BLIND_MIN) -> None:
@@ -100,3 +106,12 @@ class Game:
             self.pot += player.bet
             player.bet = 0
             player.acted = False
+
+    def deal_board(self) -> None:
+        street = len(self.board)
+        if street == Street.PREFLOP:
+            self.board = self.deck.draw(Street.FLOP)
+        elif street in (Street.FLOP, Street.TURN):
+            self.board.extend(self.deck.draw())
+        else:
+            raise ValueError("invalid amount of board cards")

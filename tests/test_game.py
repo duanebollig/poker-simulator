@@ -146,3 +146,22 @@ def test_collect_bets():
     assert me.bet == bot.bet == 0
     assert not me.acted and not bot.acted
     assert me.stack + bot.stack + game.pot == 200
+
+def test_deal_board():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    game.deal_board()
+    assert len(game.board) == 3
+    game.deal_board()
+    assert len(game.board) == 4
+    game.deal_board()
+    assert len(game.board) == 5
+    assert len(game.deck.cards) == 43
+
+def test_deal_board_when_full():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    for _ in range(3):
+        game.deal_board()
+    with pytest.raises(ValueError):
+        game.deal_board()
