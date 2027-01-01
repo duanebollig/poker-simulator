@@ -148,6 +148,18 @@ def test_collect_bets():
     assert not me.acted and not bot.acted
     assert me.stack + bot.stack + game.pot == 200
 
+def test_collect_bets_returns_extra():
+    game = Game([Player("me", 10), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.CALL)
+    game.apply_action(bot, Action.RAISE, raise_by=50)
+    game.apply_action(me, Action.CALL)
+    game.collect_bets()
+    assert game.pot == 20
+    assert me.stack == 0
+    assert bot.stack == 90
+
 def test_deal_board():
     game = Game([Player("me", 100), Player("bot", 100)])
     game.start_hand(seed=1)

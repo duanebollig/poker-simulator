@@ -103,8 +103,10 @@ class Game:
         return True
 
     def collect_bets(self) -> None:
+        matched = min(player.bet for player in self.players)
         for player in self.players:
-            self.pot += player.bet
+            self.pot += matched
+            player.stack += player.bet - matched
             player.bet = 0
             player.acted = False
 
