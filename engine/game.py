@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+from enum import Enum
 
 from engine.card import Card, Deck
 
@@ -19,6 +20,12 @@ class Player:
             raise ValueError("invalid betting amount")
         self.stack -= amount
         self.bet += amount
+
+class Action(Enum):
+    FOLD = "fold"
+    CHECK = "check"
+    CALL = "call"
+    RAISE = "raise"
 
 class Game:
     def __init__(self, players: list[Player], small_blind: int = SMALL_BLIND_MIN, big_blind: int = BIG_BLIND_MIN) -> None:
@@ -41,3 +48,19 @@ class Game:
         big = (self.button_index + 1) % len(self.players)
         self.players[small].place_bet(self.small_blind)
         self.players[big].place_bet(self.big_blind)
+
+    def to_call(self, player: Player) -> int:
+        return max([p.bet for p in self.players]) - player.bet
+
+    def legal_actions(self, player: Player) -> list[Action]:
+        actions = []
+        owed = self.to_call(player)
+        if owed > 0:
+            actions.extend([Action.CALL, Action.FOLD])
+        else:
+            actions.append(Action.CHECK)
+
+        if player.stack > owed:
+            actions.append(Action.RAISE)
+
+        return actions

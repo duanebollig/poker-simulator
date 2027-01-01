@@ -1,5 +1,5 @@
 import pytest
-from engine.game import Player, Game
+from engine.game import Player, Game, Action
 
 def test_place_bet_moves_chips():
     p = Player("me", 100)
@@ -23,3 +23,32 @@ def test_start_hand():
     assert (bot.stack, bot.bet) == (98, 2)
     assert len(me.hole) == len(bot.hole) == 2
     assert len(game.deck.cards) == 48
+
+def test_to_call():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    assert game.to_call(me) == 1
+    assert game.to_call(bot) == 0
+
+    me.place_bet(1)
+    assert game.to_call(me) == 0
+
+def test_actions_when_owing():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me = game.players[0]
+    assert set(game.legal_actions(me)) == {Action.FOLD, Action.CALL, Action.RAISE}
+
+def test_actions_when_even():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    me.place_bet(1)
+    assert set(game.legal_actions(bot)) == {Action.CHECK, Action.RAISE}
+
+def test_cannot_raise_when_short():
+    game = Game([Player("me", 2), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me = game.players[0]
+    assert set(game.legal_actions(me)) == {Action.FOLD, Action.CALL}
