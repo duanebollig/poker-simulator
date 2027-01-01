@@ -126,3 +126,10 @@ class Game:
         scores = [score_best(player.hole + self.board) for player in not_folded]
         best = max(scores)
         return [player for player, score in zip(not_folded, scores) if score == best]
+
+    def payout(self) -> None:
+        winners = self.winners()
+        for player in winners:
+            player.stack += self.pot // len(winners)
+        winners[0].stack += self.pot % len(winners)
+        self.pot = 0

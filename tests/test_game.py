@@ -203,3 +203,36 @@ def test_tie():
     bot.hole = [Card(4, "c"), Card(5, "d")]
     game.board = [Card(r, "s") for r in range(10, 15)]
     assert game.winners() == [me, bot]
+
+def test_payout_single_winner():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.FOLD)
+    game.collect_bets()
+    game.payout()
+    assert game.pot == 0
+    assert (me.stack, bot.stack) == (99, 101)
+
+def test_payout_tie():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    me, bot = game.players
+    me.hole = [Card(2, "c"), Card(3, "d")]
+    bot.hole = [Card(4, "c"), Card(5, "d")]
+    game.board = [Card(r, "s") for r in range(10, 15)]
+    game.pot = 20
+    game.payout()
+    assert game.pot == 0
+    assert (me.stack, bot.stack) == (110, 110)
+
+def test_payout_odd_pot():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    me, bot = game.players
+    me.hole = [Card(2, "c"), Card(3, "d")]
+    bot.hole = [Card(4, "c"), Card(5, "d")]
+    game.board = [Card(r, "s") for r in range(10, 15)]
+    game.pot = 5
+    game.payout()
+    assert game.pot == 0
+    assert me.stack + bot.stack == 205
+    assert sorted([me.stack, bot.stack]) == [102, 103]
