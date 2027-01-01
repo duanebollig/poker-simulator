@@ -1,5 +1,6 @@
 import pytest
 from engine.game import Player, Game, Action
+from engine.card import Card
 
 def test_place_bet_moves_chips():
     p = Player("me", 100)
@@ -165,3 +166,28 @@ def test_deal_board_when_full():
         game.deal_board()
     with pytest.raises(ValueError):
         game.deal_board()
+
+def test_winner_by_fold():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.FOLD)
+    assert game.winners() == [bot]
+
+def test_winner_at_showdown():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    me.hole = [Card(14, "s"), Card(14, "h")]
+    bot.hole = [Card(13, "s"), Card(13, "h")]
+    game.board = [Card(2, "c"), Card(7, "d"), Card(9, "h"), Card(11, "s"), Card(3, "c")]
+    assert game.winners() == [me]
+
+def test_tie():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    me.hole = [Card(2, "c"), Card(3, "d")]
+    bot.hole = [Card(4, "c"), Card(5, "d")]
+    game.board = [Card(r, "s") for r in range(10, 15)]
+    assert game.winners() == [me, bot]

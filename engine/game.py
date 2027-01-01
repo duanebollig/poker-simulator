@@ -2,6 +2,7 @@ from dataclasses import dataclass, field
 from enum import Enum, IntEnum
 
 from engine.card import Card, Deck
+from engine.evaluator import score_best
 
 SMALL_BLIND_MIN = 1
 BIG_BLIND_MIN = SMALL_BLIND_MIN * 2
@@ -115,3 +116,11 @@ class Game:
             self.board.extend(self.deck.draw())
         else:
             raise ValueError("invalid amount of board cards")
+
+    def winners(self) -> list[Player]:
+        not_folded = [player for player in self.players if not player.folded]
+        if len(not_folded) == 1:
+            return not_folded
+        scores = [score_best(player.hole + self.board) for player in not_folded]
+        best = max(scores)
+        return [player for player, score in zip(not_folded, scores) if score == best]
