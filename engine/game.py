@@ -64,3 +64,19 @@ class Game:
             actions.append(Action.RAISE)
 
         return actions
+
+    def apply_action(self, player: Player, action: Action, raise_by: int = 0) -> None:
+        if action not in self.legal_actions(player):
+            raise ValueError(f"illegal action for {player.name}")
+
+        if action == Action.FOLD:
+            player.folded = True
+        elif action == Action.CALL:
+            owed = self.to_call(player)
+            player.place_bet(min(owed, player.stack))
+        elif action == Action.CHECK:
+            pass
+        elif action == Action.RAISE:
+            if raise_by <= 0:
+                raise ValueError("invalid raise amount")
+            player.place_bet(self.to_call(player) + raise_by)

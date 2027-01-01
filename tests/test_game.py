@@ -52,3 +52,56 @@ def test_cannot_raise_when_short():
     game.start_hand(seed=1)
     me = game.players[0]
     assert set(game.legal_actions(me)) == {Action.FOLD, Action.CALL}
+
+def test_fold():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me = game.players[0]
+    game.apply_action(me, Action.FOLD)
+    assert me.folded
+
+def test_call_then_check():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.CALL)
+    assert (me.stack, me.bet) == (98, 2)
+    game.apply_action(bot, Action.CHECK)
+    assert (bot.stack, bot.bet) == (98, 2)
+
+def test_call_all_in_when_short():
+    game = Game([Player("me", 10), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    bot.place_bet(50)
+    game.apply_action(me, Action.CALL)
+    assert (me.stack, me.bet) == (0, 10)
+
+def test_illegal_action():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me = game.players[0]
+    with pytest.raises(ValueError):
+        game.apply_action(me, Action.CHECK)
+
+def test_raise():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.RAISE, raise_by=2)
+    assert (me.stack, me.bet) == (96, 4)
+    assert game.to_call(bot) == 2
+
+def test_raise_needs_amount():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me = game.players[0]
+    with pytest.raises(ValueError):
+        game.apply_action(me, Action.RAISE)
+
+def test_negative_raise_amount_throws():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me = game.players[0]
+    with pytest.raises(ValueError):
+        game.apply_action(me, Action.RAISE, -1)
