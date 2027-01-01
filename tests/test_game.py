@@ -134,3 +134,15 @@ def test_round_over_when_all_in():
     game.apply_action(me, Action.CALL)
     assert me.stack == 0
     assert game.round_over()
+
+def test_collect_bets():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.CALL)
+    game.apply_action(bot, Action.CHECK)
+    game.collect_bets()
+    assert game.pot == 4
+    assert me.bet == bot.bet == 0
+    assert not me.acted and not bot.acted
+    assert me.stack + bot.stack + game.pot == 200

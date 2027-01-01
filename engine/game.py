@@ -36,10 +36,12 @@ class Game:
         self.button_index = BUTTON_STARTING_INDEX
         self.board: list[Card] = []
         self.deck = Deck()
+        self.pot = 0
 
     def start_hand(self, seed: int | None = None) -> None:
         self.deck = Deck(seed)
         self.board = []
+        self.pot = 0
         for player in self.players:
             player.bet = 0
             player.folded = False
@@ -92,3 +94,9 @@ class Game:
             if not player.acted or self.to_call(player) != 0:
                 return False
         return True
+
+    def collect_bets(self) -> None:
+        for player in self.players:
+            self.pot += player.bet
+            player.bet = 0
+            player.acted = False
