@@ -278,3 +278,11 @@ def test_hand_over_after_river():
         game.apply_action(bot, Action.CHECK)
         game.apply_action(me, Action.CHECK)
     assert game.hand_over()
+
+def test_move_button_swaps_blinds():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.move_button()
+    game.start_hand(seed=1)
+    me, bot = game.players
+    assert (me.bet, bot.bet) == (2, 1)
+    assert game.current_player() is bot

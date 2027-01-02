@@ -46,6 +46,9 @@ class Game:
         self.pot = 0
         self.turn_index = self.button_index
 
+    def next_index(self, index: int) -> int:
+        return (index + 1) % len(self.players)
+
     def start_hand(self, seed: int | None = None) -> None:
         self.deck = Deck(seed)
         self.board = []
@@ -58,7 +61,7 @@ class Game:
 
         small = self.button_index
         self.turn_index = small
-        big = (self.button_index + 1) % len(self.players)
+        big = self.next_index(self.button_index)
         self.players[small].place_bet(self.small_blind)
         self.players[big].place_bet(self.big_blind)
 
@@ -95,7 +98,7 @@ class Game:
             player.place_bet(self.to_call(player) + raise_by)
 
         player.acted = True
-        self.turn_index = (self.turn_index + 1) % len(self.players)
+        self.turn_index = self.next_index(self.turn_index)
 
     def round_over(self) -> bool:
         for player in self.players:
@@ -121,7 +124,7 @@ class Game:
             self.board.extend(self.deck.draw())
         else:
             raise ValueError("invalid amount of board cards")
-        self.turn_index = (self.button_index + 1) % len(self.players)
+        self.turn_index = self.next_index(self.button_index)
 
     def winners(self) -> list[Player]:
         not_folded = [player for player in self.players if not player.folded]
@@ -144,3 +147,6 @@ class Game:
     def hand_over(self) -> bool:
         not_folded = [player for player in self.players if not player.folded]
         return len(not_folded) == 1 or (len(self.board) == Street.RIVER and self.round_over())
+
+    def move_button(self) -> None:
+        self.button_index = self.next_index(self.button_index)
