@@ -256,3 +256,25 @@ def test_turn_returns_after_raise():
     game.apply_action(me, Action.CALL)
     game.apply_action(bot, Action.RAISE, raise_by=2)
     assert game.current_player() is me
+
+def test_hand_over_by_fold():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me = game.players[0]
+    assert not game.hand_over()
+    game.apply_action(me, Action.FOLD)
+    assert game.hand_over()
+
+def test_hand_over_after_river():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.CALL)
+    game.apply_action(bot, Action.CHECK)
+    for _ in range(3):
+        assert not game.hand_over()
+        game.collect_bets()
+        game.deal_board()
+        game.apply_action(bot, Action.CHECK)
+        game.apply_action(me, Action.CHECK)
+    assert game.hand_over()

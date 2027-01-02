@@ -140,3 +140,7 @@ class Game:
 
     def current_player(self) -> Player:
         return self.players[self.turn_index]
+
+    def hand_over(self) -> bool:
+        not_folded = [player for player in self.players if not player.folded]
+        return len(not_folded) == 1 or (len(self.board) == Street.RIVER and self.round_over())
