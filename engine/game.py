@@ -62,8 +62,8 @@ class Game:
         small = self.button_index
         self.turn_index = small
         big = self.next_index(self.button_index)
-        self.players[small].place_bet(self.small_blind)
-        self.players[big].place_bet(self.big_blind)
+        self.players[small].place_bet(min(self.small_blind, self.players[small].stack))
+        self.players[big].place_bet(min(self.big_blind, self.players[big].stack))
 
     def to_call(self, player: Player) -> int:
         return max([p.bet for p in self.players]) - player.bet

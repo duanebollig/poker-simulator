@@ -78,6 +78,12 @@ def test_call_all_in_when_short():
     game.apply_action(me, Action.CALL)
     assert (me.stack, me.bet) == (0, 10)
 
+def test_short_blind_goes_all_in():
+    game = Game([Player("me", 100), Player("bot", 1)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    assert (bot.stack, bot.bet) == (0, 1)
+
 def test_illegal_action():
     game = Game([Player("me", 100), Player("bot", 100)])
     game.start_hand(seed=1)
