@@ -292,3 +292,44 @@ def test_move_button_swaps_blinds():
     me, bot = game.players
     assert (me.bet, bot.bet) == (2, 1)
     assert game.current_player() is bot
+
+def test_min_raise():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    with pytest.raises(ValueError):
+        game.apply_action(me, Action.RAISE, raise_by=1)
+    game.apply_action(me, Action.RAISE, raise_by=10)
+    with pytest.raises(ValueError):
+        game.apply_action(bot, Action.RAISE, raise_by=5)
+    game.apply_action(bot, Action.RAISE, raise_by=10)
+    assert bot.bet == 22
+
+def test_min_raise_resets_each_street():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.RAISE, raise_by=10)
+    game.apply_action(bot, Action.CALL)
+    game.collect_bets()
+    game.deal_board()
+    game.apply_action(bot, Action.RAISE, raise_by=2)
+    assert bot.bet == 2
+
+def test_all_in_raise_can_be_small():
+    game = Game([Player("me", 3), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me = game.players[0]
+    game.apply_action(me, Action.RAISE, raise_by=1)
+    assert (me.stack, me.bet) == (0, 3)
+
+def test_no_betting_after_all_in():
+    game = Game([Player("me", 10), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.RAISE, raise_by=8)    # all-in
+    assert not game.round_over()    # bot still owes 8
+    game.apply_action(bot, Action.CALL)
+    game.collect_bets()
+    game.deal_board()
+    assert game.round_over()        # nobody left to bet against

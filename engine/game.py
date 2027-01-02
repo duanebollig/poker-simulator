@@ -45,6 +45,7 @@ class Game:
         self.deck = Deck()
         self.pot = 0
         self.turn_index = self.button_index
+        self.min_raise = 0
 
     def next_index(self, index: int) -> int:
         return (index + 1) % len(self.players)
@@ -62,6 +63,7 @@ class Game:
         small = self.button_index
         self.turn_index = small
         big = self.next_index(self.button_index)
+        self.min_raise = self.big_blind
         self.players[small].place_bet(min(self.small_blind, self.players[small].stack))
         self.players[big].place_bet(min(self.big_blind, self.players[big].stack))
 
@@ -93,14 +95,20 @@ class Game:
         elif action == Action.CHECK:
             pass
         elif action == Action.RAISE:
-            if raise_by <= 0:
+            owed = self.to_call(player)
+            all_in = raise_by == player.stack - owed
+            if raise_by < self.min_raise and not all_in:
                 raise ValueError("invalid raise amount")
-            player.place_bet(self.to_call(player) + raise_by)
+            player.place_bet(owed + raise_by)
+            self.min_raise = max(self.min_raise, raise_by)
 
         player.acted = True
         self.turn_index = self.next_index(self.turn_index)
 
     def round_over(self) -> bool:
+        can_bet = [p for p in self.players if not p.folded and p.stack > 0]
+        if len(can_bet) == 1 and self.to_call(can_bet[0]) == 0:
+            return True
         for player in self.players:
             if player.folded or player.stack == 0:
                 continue
@@ -125,6 +133,7 @@ class Game:
         else:
             raise ValueError("invalid amount of board cards")
         self.turn_index = self.next_index(self.button_index)
+        self.min_raise = self.big_blind
 
     def winners(self) -> list[Player]:
         not_folded = [player for player in self.players if not player.folded]
