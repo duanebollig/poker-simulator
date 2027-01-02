@@ -236,3 +236,23 @@ def test_payout_odd_pot():
     assert game.pot == 0
     assert me.stack + bot.stack == 205
     assert sorted([me.stack, bot.stack]) == [102, 103]
+
+def test_turn_order():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    assert game.current_player() is me
+    game.apply_action(me, Action.CALL)
+    assert game.current_player() is bot
+    game.apply_action(bot, Action.CHECK)
+    game.collect_bets()
+    game.deal_board()
+    assert game.current_player() is bot
+
+def test_turn_returns_after_raise():
+    game = Game([Player("me", 100), Player("bot", 100)])
+    game.start_hand(seed=1)
+    me, bot = game.players
+    game.apply_action(me, Action.CALL)
+    game.apply_action(bot, Action.RAISE, raise_by=2)
+    assert game.current_player() is me
